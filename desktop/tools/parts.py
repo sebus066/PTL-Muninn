@@ -40,7 +40,7 @@ DOWNLOADS = {
 # Not used by the engine: windows, installers, demos, headers.
 LEFT_OUT = {"tkinter", "idlelib", "turtledemo", "ensurepip", "lib2to3", "pydoc_data", "test", "tests",
             "site-packages", "__pycache__", "include", "libs", "share", "tcl", "Scripts", "pkgconfig"}
-LEFT_OUT_STARTS = ("tcl8", "tcl9", "tk8", "tk9", "itcl", "thread", "tdbc", "libtcl", "libtk", "_tkinter")
+LEFT_OUT_STARTS = ("tcl8", "tcl9", "tk8", "tk9", "itcl", "thread2", "thread3", "tdbc", "libtcl", "libtk", "_tkinter")
 
 
 def fetch(address: str, sha256: str) -> bytes:

@@ -25,8 +25,10 @@ def line(point, source="/dev/sdb1", fs="exfat", device="8:17", options="rw,nosui
 
 
 @pytest.fixture
-def machine(tmp_path):
+def machine(tmp_path, monkeypatch):
     """A computer with one USB card, written as Linux writes it."""
+    # The card of the test is in the temporary folder, where no drive is looked for.
+    monkeypatch.setattr(linux, "SYSTEM_TREES", tuple(t for t in linux.SYSTEM_TREES if t not in ("/tmp", "/var")))
     card = tmp_path / "media" / "EOS DIGITAL"
     card.mkdir(parents=True)
     dev = tmp_path / "dev"
