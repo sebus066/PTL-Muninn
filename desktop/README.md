@@ -12,6 +12,7 @@ sentences in the same seven languages. It holds no import logic.
 | `tools/parts.py` | Puts the engine, a Python and ExifTool in the app. Pinned and checked. |
 | `tools/dev.py` | The page in a browser, on a pretend computer whose drives are folders. |
 | `tools/smoke.py` | A small import with the parts of an installed app. |
+| `tools/open.sh` | Opens the installed window on Linux and checks that the engine starts and stops with it. |
 
 What only a system can say is in `engine/muninn/platform/windows.py` and `linux.py`.
 

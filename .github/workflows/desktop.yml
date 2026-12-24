@@ -82,11 +82,12 @@ jobs:
           sudo apt-get install -y ./desktop/src-tauri/target/release/bundle/deb/*.deb
           python desktop/tools/smoke.py "/usr/lib/PTL Muninn"
           # A session of its own, as on a desktop: without one, GTK waits 25 seconds for it.
-          dbus-run-session -- xvfb-run -a -s '-screen 0 1000x900x24' bash -c '
-            ptl-muninn & P=$!; sleep 15
-            import -window root window-linux.png
-            pgrep -P $P -f "muninn serve" || { echo "the window did not start the engine"; exit 1; }
-            kill $P; sleep 5; ! pgrep -f "muninn serve"'
+          show() { dbus-run-session -- xvfb-run -a -s '-screen 0 1000x900x24' desktop/tools/open.sh "$@"; }
+          show window-linux-deb.png ptl-muninn
+          cp desktop/src-tauri/target/release/bundle/appimage/*.AppImage "$RUNNER_TEMP/muninn.AppImage"
+          (cd "$RUNNER_TEMP" && ./muninn.AppImage --appimage-extract > /dev/null)
+          python desktop/tools/smoke.py "$RUNNER_TEMP/squashfs-root/usr/lib/PTL Muninn"
+          show window-linux-appimage.png "$RUNNER_TEMP/muninn.AppImage" --appimage-extract-and-run
 
       - uses: actions/upload-artifact@v4
         if: always()
