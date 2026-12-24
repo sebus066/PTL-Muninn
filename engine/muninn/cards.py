@@ -143,6 +143,15 @@ def unrecognised(rel: str, size: int) -> bool:
     return ext not in HOUSEKEEPING_EXTS and size >= UNRECOGNISED_BIG
 
 
+def file_time(st: os.stat_result) -> int:
+    """The time of a file on the card, in nanoseconds: 0 when the card gives no date.
+
+    A camera leaves some of its own files undated. Windows then says 1601, which Python
+    cannot turn into a day there and which is too far back for the ledger.
+    """
+    return max(st.st_mtime_ns, 0)
+
+
 def walk_source(source: Source) -> list[SourceFile]:
     """Every file of the source, sorted, with its kind. Reads names and sizes only."""
     root = Path(source.root)
@@ -179,7 +188,7 @@ def walk_source(source: Source) -> list[SourceFile]:
                 continue
             rel = full.relative_to(root).as_posix()
             stem, ext = split_ext(name)
-            files.append(SourceFile(rel=rel, path=full, size=st.st_size, mtime_ns=st.st_mtime_ns,
+            files.append(SourceFile(rel=rel, path=full, size=st.st_size, mtime_ns=file_time(st),
                                     kind=classify(rel), ext=ext, stem=stem,
                                     unrecognised=unrecognised(rel, st.st_size)))
     files.sort(key=lambda f: f.rel)

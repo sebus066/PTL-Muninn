@@ -854,7 +854,7 @@ class Engine:
             st = os.stat(src)
         except OSError as exc:
             raise self._classify(tagged(exc, SOURCE), source_root, dest_root, source_id)
-        if st.st_size != int(it["src_size"]) or st.st_mtime_ns != int(it["src_mtime_ns"]):
+        if st.st_size != int(it["src_size"]) or cards.file_time(st) != int(it["src_mtime_ns"]):
             raise SourceChanged(f"{it['src_rel']} changed on the card since the plan was made")
 
         self.ledger.update_item(item_id, state="copying", temp_rel=temp_rel, dest_rel=dest_rel,

@@ -10,6 +10,7 @@ from __future__ import annotations
 import errno
 import os
 import random
+import sys
 from datetime import date
 from pathlib import Path
 from typing import BinaryIO
@@ -20,6 +21,10 @@ from muninn.model import Meta, SourceFile
 from muninn.platform import PlatformAdapter, Volume, get_adapter
 
 HEADER = 16
+
+# The time of a file that has no date on the card. Windows says 1601 for it; the disks of
+# the other systems do not all go back that far, so an early day stands for it there.
+UNDATED = -11_644_473_599 if sys.platform == "win32" else -315_619_200
 
 
 class SimulatedCrash(BaseException):
