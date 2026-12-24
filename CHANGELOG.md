@@ -5,8 +5,13 @@ What changed in PTL Muninn, newest first.
 ## Unreleased
 
 - **A window for Windows and Linux**, in `desktop/`: the same engine, the same
-  steps and the same seven languages as on the Mac. Not yet tried with a real
-  memory card.
+  steps and the same seven languages as on the Mac. TabouretLudique tried it on
+  Windows 11 with two real memory cards; on Linux it has not yet been tried
+  with one.
+- **A file without a date no longer stops the copy of a card.** Cameras leave
+  some of their own files undated, such as an empty `SONYCARD.IND`: on Windows,
+  one was enough to stop "Copy the card" before anything was copied. Found and
+  fixed by TabouretLudique.
 
 ## 1.0.2 (2026-12-18)
 

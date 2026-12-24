@@ -318,8 +318,8 @@ request.
   third-party packages, and everything specific to one system lives in one file:
   `engine/muninn/platform/macos.py`, and `windows.py` beside it. The engine runs
   on Windows from a terminal, and `linux.py` is its adapter for Linux. A first
-  window for both is in [`desktop/`](desktop/README.md), not yet tried with a
-  real card. The window only talks to the engine through a documented
+  window for both is in [`desktop/`](desktop/README.md), tried with real cards on Windows,
+  not yet on Linux. The window only talks to the engine through a documented
   protocol ([PROTOCOL.md](docs/PROTOCOL.md)), so any toolkit can drive it.
 - Choosing between two cards.
 - Undoing a run from its receipt.

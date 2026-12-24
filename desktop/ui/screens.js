@@ -160,7 +160,7 @@ const SCREENS = {
     const size = (f) => f.photos + f.videos + f.others;
     const row = ([f, sign, strong]) => folderRow(sign, { root: o.working.root, path: f.path }, size(f) ? counted(f.photos, f.videos, f.others) : t("home.folder.empty"), strong);
     const empty = rows.filter(([f]) => !size(f));
-    const clearable = size(cull) > 0 && (sorted.kept || pick.photos);
+    const clearable = size(cull) > 0 && Boolean(sorted.kept || pick.photos);
     return page(titles.join("\n") || t(caughtUp ? "home.title.caught_up" : "home.title.empty"), subtitle, { mark: tile("tray") }, refused,
       h(".stack", {}, rows.filter(([f]) => size(f)).map(row),
         empty.length > 0 && h("button.link", { onclick() { S.emptyOpen = !S.emptyOpen; render(); }, "aria-expanded": String(S.emptyOpen) },
