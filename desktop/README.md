@@ -4,6 +4,9 @@ One window for both systems, made with [Tauri](https://tauri.app). It drives the
 engine as the Mac app, through the same protocol (`docs/PROTOCOL.md`), with the same
 sentences in the same seven languages. It holds no import logic.
 
+The user guide, in PDF: [English](notice/User-Guide-PTL-Muninn-EN.pdf), [français](notice/Notice-PTL-Muninn-FR.pdf).
+`notice/faire.sh` makes both.
+
 | Windows | Linux |
 | --- | --- |
 | ![The window on Windows](pictures/windows.png) | ![The window on Linux](pictures/linux.png) |
