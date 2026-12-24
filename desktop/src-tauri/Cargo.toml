@@ -1,0 +1,28 @@
+[package]
+name = "ptl-muninn"
+version = "1.0.3"
+edition = "2021"
+description = "PTL Muninn: import and back up memory cards"
+license = "GPL-3.0-only"
+
+[[bin]]
+name = "ptl-muninn"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Ioctl",
+] }
+
+[profile.release]
+strip = true
+lto = "thin"

@@ -2,6 +2,12 @@
 
 What changed in PTL Muninn, newest first.
 
+## Unreleased
+
+- **A window for Windows and Linux**, in `desktop/`: the same engine, the same
+  steps and the same seven languages as on the Mac. Not yet tried with a real
+  memory card.
+
 ## 1.0.2 (2026-12-18)
 
 - **When macOS does not let Muninn open a folder, Muninn tells you which one,

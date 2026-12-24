@@ -1,0 +1,13 @@
+{
+  "bundle": {
+    "targets": [
+      "nsis"
+    ],
+    "resources": {
+      "parts/python": "python",
+      "parts/exiftool": "exiftool",
+      "parts/engine": "engine",
+      "parts/profiles": "profiles"
+    }
+  }
+}
