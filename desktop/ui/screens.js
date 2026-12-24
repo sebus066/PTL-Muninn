@@ -317,10 +317,13 @@ const SCREENS = {
   failure() {
     const { code, message, details } = S.error;
     const role = code === "volume_not_found" && !details.ui_reason ? (details.drive || "").split(" ")[0] : "", away = driveOf(role)?.name;
+    const technical = [code, message, details.stderr].filter(Boolean).join("\n");
+    const report = () => bridge.report([failureSentence(code, details), technical].join("\n\n")).catch((e) => console.error(e));
     return page(away ? t(`failure.away.${role}.title`) : t("failure.title"), away ? t("failure.away." + role, { drive: driveLabel(away) }) : failureSentence(code, details), { lead: "warn" },
       line("card", t("failure.fact"), "green"),
       !away && h(".stack", {}, h("button.link", { onclick() { S.detailsOpen = !S.detailsOpen; render(); }, "aria-expanded": String(S.detailsOpen) }, icon(S.detailsOpen ? "down" : "right"), t("failure.ui.details")),
-        S.detailsOpen && h(".panel.mono.select", { style: "white-space:pre-wrap" }, [code, message, details.stderr].filter(Boolean).join("\n"))),
+        h("button.link", { onclick: report }, icon("ask"), t("report.button")),
+        S.detailsOpen && h(".panel.mono.select", { style: "white-space:pre-wrap" }, technical)),
       actions(["volume_not_found", "volume_mismatch", "config", "not_permitted"].includes(code) && button("settings", t("common.settings"), openSettings),
         button("again", t("common.try_again"), startOver, { main: true })));
   },

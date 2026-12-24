@@ -12,7 +12,7 @@ sentences in the same seven languages. It holds no import logic.
 | --- | --- |
 | `ui/` | The page: `model.js` (what happens, as in `AppModel.swift`), `screens.js` (what is drawn), `words.js` (languages, sizes, days). No library, no build step. |
 | `strings.json` | The few sentences that differ from the Mac app, in the seven languages. `tools/strings.py` writes `ui/strings.js` from it and from `app/Resources/Localizable.xcstrings`: run it after a change to either. |
-| `src-tauri/` | The app: starts the engine, opens and chooses folders, takes the card out. |
+| `src-tauri/` | The app: starts the engine, opens and chooses folders, takes the card out, keeps the computer awake during a copy, opens the report of a problem. |
 | `tools/parts.py` | Puts the engine, a Python and ExifTool in the app. Pinned and checked. |
 | `tools/dev.py` | The page in a browser, on a pretend computer whose drives are folders. |
 | `tools/smoke.py` | A small import with the parts of an installed app. |
@@ -34,5 +34,4 @@ opens it.
 
 - The raven's animation.
 - Opening by itself when a card goes in, and updates from inside the app.
-- "Report a problem", which fills in the form for macOS.
 - A signature: Windows shows a SmartScreen warning at the first start.

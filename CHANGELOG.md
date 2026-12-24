@@ -8,6 +8,9 @@ What changed in PTL Muninn, newest first.
   steps and the same seven languages as on the Mac. TabouretLudique tried it on
   Windows 11 with two real memory cards; on Linux it has not yet been tried
   with one.
+- **On Windows and Linux, the computer stays awake while files are copied**,
+  resumed or compared. The screen may still turn off, and closing the lid of a
+  laptop still puts it to sleep.
 - **A file without a date no longer stops the copy of a card.** Cameras leave
   some of their own files undated, such as an empty `SONYCARD.IND`: on Windows,
   one was enough to stop "Copy the card" before anything was copied. Found and

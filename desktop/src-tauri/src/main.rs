@@ -2,11 +2,13 @@
 //!
 //! It holds no import logic. It starts the engine, passes lines between the page and the
 //! engine (docs/PROTOCOL.md), and does the few things only the system can do: open a
-//! folder, choose one, take a card out.
+//! folder, choose one, take a card out, keep the computer awake during a copy.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod awake;
 mod card;
+mod report;
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
@@ -22,6 +24,8 @@ const COFFEE: &str = "https://go.pierretlambert.com/muninn-coffee";
 #[derive(Default)]
 struct Engine {
     inner: Mutex<Running>,
+    /// Kept while files are copied.
+    awake: Mutex<Option<awake::Awake>>,
 }
 
 #[derive(Default)]
@@ -118,6 +122,7 @@ fn unavailable(message: String) -> Value {
 #[tauri::command]
 fn engine_start(app: AppHandle, engine: State<Engine>) -> Result<(), Value> {
     let mut running = engine.inner.lock().unwrap();
+    *engine.awake.lock().unwrap() = None;
     running.stdin = None; // the engine of a page that was loaded before stops by itself
     let parts = parts(&app).map_err(unavailable)?;
     let mut child = command(&parts)
@@ -157,6 +162,7 @@ fn engine_start(app: AppHandle, engine: State<Engine>) -> Result<(), Value> {
         let _ = listener.join();
         if current(&app) {
             app.state::<Engine>().inner.lock().unwrap().stdin = None;
+            *app.state::<Engine>().awake.lock().unwrap() = None;
             let last = String::from_utf8_lossy(&said.lock().unwrap()).trim().to_string();
             let _ = app.emit("engine-ended", json!({ "code": "engine_stopped",
                 "message": format!("The engine stopped ({status})"), "details": { "stderr": last } }));
@@ -173,6 +179,18 @@ fn engine_send(line: String, engine: State<Engine>) -> Result<(), String> {
     let mut running = engine.inner.lock().unwrap();
     let stdin = running.stdin.as_mut().ok_or("the engine is not running")?;
     stdin.write_all(format!("{line}\n").as_bytes()).and_then(|()| stdin.flush()).map_err(|e| e.to_string())
+}
+
+/// While files are copied, the computer does not go to sleep by itself.
+#[tauri::command]
+async fn keep_awake(on: bool, engine: State<'_, Engine>) -> Result<(), String> {
+    let mut held = engine.awake.lock().unwrap();
+    if !on {
+        *held = None;
+    } else if held.is_none() {
+        *held = Some(awake::hold()?);
+    }
+    Ok(())
 }
 
 /// Open a folder in the file manager. Only a folder: a photo's name never starts a program.
@@ -194,9 +212,31 @@ fn open_path(root: String, path: String) -> Result<(), String> {
 #[tauri::command]
 fn open_url(which: String) -> Result<(), String> {
     match which.as_str() {
-        "coffee" => show(COFFEE.as_ref()),
+        "coffee" => browse(COFFEE),
         _ => Err("unknown address".into()),
     }
+}
+
+#[tauri::command]
+async fn report_problem(message: String) -> Result<(), String> {
+    browse(&report::address(&message))
+}
+
+/// Open an address in the browser. Explorer does not take a long one with a question mark.
+#[cfg(windows)]
+fn browse(address: &str) -> Result<(), String> {
+    let wide = |text: &str| text.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let none = std::ptr::null();
+    let done = unsafe {
+        windows_sys::Win32::UI::Shell::ShellExecuteW(std::ptr::null_mut(), wide("open").as_ptr(),
+            wide(address).as_ptr(), none, none, 1)
+    };
+    if done as usize > 32 { Ok(()) } else { Err(format!("the browser did not open ({})", done as usize)) }
+}
+
+#[cfg(not(windows))]
+fn browse(address: &str) -> Result<(), String> {
+    show(address.as_ref())
 }
 
 fn show(what: &std::ffi::OsStr) -> Result<(), String> {
@@ -231,7 +271,8 @@ fn main() {
         }))
         .plugin(tauri_plugin_dialog::init())
         .manage(Engine::default())
-        .invoke_handler(tauri::generate_handler![engine_start, engine_send, open_path, open_url, choose_folder, eject])
+        .invoke_handler(tauri::generate_handler![engine_start, engine_send, keep_awake, open_path, open_url,
+            report_problem, choose_folder, eject])
         .run(tauri::generate_context!())
         .expect("the window could not start");
 }

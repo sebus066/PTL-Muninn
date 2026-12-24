@@ -52,8 +52,15 @@ jobs:
       - run: python desktop/tools/parts.py ${{ matrix.name }}
       - run: python desktop/tools/smoke.py desktop/src-tauri/parts
         env: { PYTHONUTF8: '1' }
-      - run: cargo test --release
+      - run: cargo test --release -- --nocapture
         working-directory: desktop/src-tauri
+      - name: The computer stays awake during a copy (Linux, asked as root)
+        if: matrix.name == 'linux'
+        working-directory: desktop/src-tauri
+        run: |
+          tests=$(cargo test --release --no-run --message-format=json | python -c "import sys, json; print([m['executable'] for m in map(json.loads, sys.stdin) if m.get('executable') and m['profile']['test']][-1])")
+          sudo "$tests" awake --nocapture | tee awake.txt
+          grep -q 'checked with the system' awake.txt
       - run: npx --yes @tauri-apps/cli@2 build
         working-directory: desktop
 
