@@ -4,6 +4,10 @@ One window for both systems, made with [Tauri](https://tauri.app). It drives the
 engine as the Mac app, through the same protocol (`docs/PROTOCOL.md`), with the same
 sentences in the same seven languages. It holds no import logic.
 
+| Windows | Linux |
+| --- | --- |
+| ![The window on Windows](pictures/windows.png) | ![The window on Linux](pictures/linux.png) |
+
 | Folder | What it is |
 | --- | --- |
 | `ui/` | The page: `model.js` (what happens, as in `AppModel.swift`), `screens.js` (what is drawn), `words.js` (languages, sizes, days). No library, no build step. |
